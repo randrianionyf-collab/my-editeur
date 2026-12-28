@@ -20,3 +20,18 @@ export function exportPng() {
     link.download = 'dessin.png';
     link.click();
 }
+
+export const handleExportNode = (node: Konva.Node | null, fileName = 'element.png') => {
+  if (!node) return;
+
+  const dataUrl = node.toDataURL({
+    pixelRatio: 2,
+  });
+
+  const link = document.createElement('a');
+  link.download = fileName;
+  link.href = dataUrl;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};

@@ -1,85 +1,128 @@
-import { 
-    ChevronUp,
-    Circle,
-    MousePointer2,
-    Square,
-    Type,
-    VectorPolygon,
-    Star,
-    Image,
-    LineStyle,
-    ArrowDown
-} from "lucide-react";
 import { useState } from "react";
+import {
+  ArrowDown,
+  ChevronUp,
+  Circle,
+  Hand,
+  Image,
+  LineStyle,
+  MousePointer2,
+  Square,
+  Star,
+  VectorPolygon,
+  Text
+} from "lucide-react";
 import { useEditorStore } from "@/stores/useEditorStore";
 
+type OpenMenu = "cursor" | "objects" | "textes" | null;
+
 const objects = [
-    {label : "Rectangle", type : "rect", icon : Square},
-    {label : "Ellipse", type : "Ellipse", icon : Circle},
-    {label : "Polygon", type : "RegularPolygon", icon : VectorPolygon},
-    {label : "Star", type : "Star", icon : Star},
-    {label : "Image", type : "Image", icon : Image},
-    {label : "Line", type : "Line", icon : LineStyle},
-    {label : "Arrow", type : "Arrow", icon : ArrowDown},
+  { label: "Rectangle", type: "rect", icon: Square },
+  { label: "Ellipse", type: "Ellipse", icon: Circle },
+  { label: "Polygon", type: "RegularPolygon", icon: VectorPolygon },
+  { label: "Star", type: "Star", icon: Star },
+  { label: "Image", type: "Image", icon: Image },
+  { label: "Line", type: "Line", icon: LineStyle },
+  { label: "Arrow", type: "Arrow", icon: ArrowDown },
 ] as const;
 
-type objectsType = (typeof objects)[number]["type"];
+const cursor = [
+  { label: "Cursor", type: "cursor", icon: MousePointer2 },
+  { label: "Hand", type: "hand", icon: Hand },
+] as const;
+
+const textes = [
+  { label: "Texte", type: "text", icon: Text },
+] as const;
+
+type ObjectType = (typeof objects)[number]["type"];
 
 export default function Toolbar() {
-    const { add, select } = useEditorStore();
-    const [isOpen, setIsOpen] = useState(false);
-    const [ current, setCurrent ] = useState<objectsType>("rect");
-    const CurrentIcon = current === "rect" ? Square : current === "Ellipse" ? Circle : current === "RegularPolygon" ? VectorPolygon : current === "Star" ? Star : current === "Image" ? Image : current === "Line" ? LineStyle : ArrowDown;
+  const { add, select, handActive, setHandActive } = useEditorStore();
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  
+  const [current, setCurrent] = useState<ObjectType>("rect");
+  const CurrentObjectIcon = objects.find((o) => o.type === current)?.icon ?? Square;
+  const CurrentCursorIcon = cursor.find((c) => c.type === (handActive ? "hand" : "cursor"))?.icon ?? MousePointer2;
 
-    const choose = (type : objectsType) => {
-        setCurrent(type);
-        setIsOpen(false);
-        add(type);
-    };
+  const chooseObject = (type: ObjectType) => {
+    setCurrent(type);
+    setOpenMenu(null);
+    setHandActive(false);
+    add(type);
+  };
 
-    const button = "flex items-center gap-1 rounded-lg p-2 hover:bg-white/10";
+  const chooseCursor = (type: (typeof cursor)[number]["type"]) => {
+    setOpenMenu(null);
+    setHandActive(type === "hand");
+    if (type === "cursor") select(null);
+  };
 
-    return (
-        <div>
-            <button
+
+  const button = "flex items-center gap-1 rounded-lg p-2";
+
+  return (
+    <div className="flex items-center gap-1 rounded-xl bg-[#1B1B22] p-1">
+
+      <div className="relative">
+        {openMenu === "cursor" && (
+          <div className="absolute bottom-full left-0 mb-2 w-40 rounded-xl bg-[#1B1B22] p-1">
+            {cursor.map(({ type, label, icon: Icon }) => (
+              <button
+                key={type}
                 type="button"
-                title = "Curseur"
-                onClick={() => select(null)}
-                className={button}
-            >
-                <MousePointer2 size={16} />
-            </button>
-            <div className="relative">
-                {isOpen && (
-                    <div>
-                        {objects.map((obj) =>{
-                            const Icon = obj.icon;
-                            return (
-                                <button
-                                    key={obj.type}
-                                    type="button"
-                                    title={obj.label}
-                                    onClick={() => choose(obj.type)}
-                                    className="flex w-full itesms-center gap-2 rounded-lg px-3 py-2 hover:bg-[#F4511E]"
-                                >
-                                    <Icon size={16} />
-                                    {obj.label}
-                                </button>
-                            );
-                        })}
-                    </div>
-                )}
-                <button
-                    type="button"
-                    title="Objects"
-                    onClick={()=> setIsOpen(!isOpen)}
-                    className={button} 
-                >
-                    <CurrentIcon size={16} />
-                    <ChevronUp size={16} className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
-                </button>
-            </div>
-        </div>
-    );
-}
+                onClick={() => chooseCursor(type)}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 hover:bg-[#F4511E]"
+              >
+                <Icon size={16} />
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <button 
+        type="button"
+        title="Curseur (V)"
+        onClick={() => setOpenMenu(openMenu === "cursor" ? null : "cursor"  )}
+        className={`${button} hover:bg-white/10`}
+      >
+        <CurrentCursorIcon size={16} />
+        <ChevronUp
+          size={16}
+          className={`transition-transform ${openMenu === "cursor" ? "rotate-180" : ""}`}
+        />
+      </button>
 
+      <div className="relative">
+        {openMenu === "objects" && (
+          <div className="absolute bottom-full left-0 mb-2 w-40 rounded-xl bg-[#1B1B22] p-1">
+            {objects.map(({ type, label, icon: Icon }) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => chooseObject(type)}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 hover:bg-[#F4511E]"
+              >
+                <Icon size={16} />
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          type="button"
+          title="Formes"
+          onClick={() => setOpenMenu(openMenu === "objects" ? null : "objects"  )}
+          className={`${button} hover:bg-white/10`}
+        >
+          <CurrentObjectIcon size={16} />
+          <ChevronUp
+            size={16}
+            className={`transition-transform ${openMenu === "objects" ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { ChevronLeft, Menu, Play } from "lucide-react";
+import { ChevronLeft,Undo, Redo, Menu, Play, ChevronRight } from "lucide-react";
 import { exportPng } from "@/services/stage.service";
 import { useEditorStore } from "@/stores/useEditorStore";
 
@@ -16,6 +16,8 @@ export default function Header() {
     }, 100);
   };
 
+  const { undo, redo } = useEditorStore();
+
   return (
     <header className="flex h-12 items-center gap-4 bg-[#1B1B22] px-4">
       <ChevronLeft size={18} />
@@ -23,6 +25,13 @@ export default function Header() {
 
       <strong className="text-sm">Playground Duperré</strong>
       <span className="text-zinc-400">Drafts</span>
+
+      <button onClick={undo}>
+        <Undo size={18} />
+      </button>
+      <button onClick={redo}>
+        <Redo size={18} />
+      </button>
 
       <Play size={18} className="ml-auto" />
 
