@@ -8,7 +8,8 @@ export function useHandTool() {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      const target = e.target as HTMLElement;
+      if (target.matches("input, textarea, select")) return;
       if (e.code === "Space") {
         e.preventDefault();
         setSpacePressed(true);

@@ -1,12 +1,12 @@
 import { create } from "zustand";
 import { initialShapes } from "@/constants/editor";
-import type { Shape, shapeType, Texte } from "@/interfaces/editor.types";
+import type { Shape, shapeType } from "@/interfaces/editor.types";
 
 interface EditorState {
-    shapes : (Shape | Texte)[];
+    shapes : (Shape)[];
     selectedId : string | null;
     select : (id :string | null) => void;
-    update : (id : string, changes : Partial<Shape | Texte>) => void;
+    update : (id : string, changes : Partial<Shape>) => void;
     add : (type : shapeType ) => void;
     remove : (id : string ) => void ; 
     duplicate : (id : string) => void;
@@ -17,8 +17,8 @@ interface EditorState {
     setViewport: (viewport: { width: number; height: number }) => void;
     handActive: boolean;
     setHandActive: (handActive: boolean) => void;
-    past : (Shape | Texte)[][];
-    future : (Shape | Texte)[][];
+    past : (Shape)[][];
+    future : (Shape)[][];
     undo : () => void;
     redo : () => void;
 }
@@ -42,10 +42,12 @@ export const useEditorStore = create<EditorState>((set) => {
     select: (id) => set({ selectedId: id }),
     update: (id, changes) =>
       commit((state) => ({
-        shapes: state.shapes.map((shape): Shape | Texte =>
-          shape.id === id
-            ? ({ ...shape, ...changes } as Shape | Texte)
-            : shape
+        shapes: state.shapes.map((shape): Shape =>
+          {
+            return "id" in shape && shape.id === id
+              ? ({ ...shape, ...changes } as Shape)
+              : shape;
+          }
         ),
       })),
     add: (type) =>
@@ -59,8 +61,9 @@ export const useEditorStore = create<EditorState>((set) => {
           x: (state.viewport.width / 2 - state.view.x) / state.view.zoom - width / 2,
           y: (state.viewport.height / 2 - state.view.y) / state.view.zoom - height / 2,
           fill: "#6C5CF0",
-          width,
-          height,
+          width : type === "Text" ? 100 : width,
+          height : type === "Text" ? 32 : height,
+          text : type === "Text" ? "New Text" : undefined,
           visible: true,
           locked: false,
           opacity: 1,
@@ -71,41 +74,20 @@ export const useEditorStore = create<EditorState>((set) => {
           shadowOffsetX: 0,
           shadowOffsetY: 0,
           ...(type === "RegularPolygon" ? { sides: 5 } : {}),
-          numPoints: 0
+          numPoints: type === "Star" ? 5 : 0,
         };
-        const texte: Texte = {
-          id: crypto.randomUUID(),
-          type: "text",
-          name: "Texte",
-          x: (state.viewport.width / 2 - state.view.x) / state.view.zoom - width / 2,
-          y: (state.viewport.height / 2 - state.view.y) / state.view.zoom - height / 2,
-          fill: "#000000",
-          width,
-          height,
-          visible: true,
-          locked: false,
-          opacity: 1,
-          text: "Nouveau texte",
-          fontFamily: "Arial",
-          letterSpacing: 0,
-          align: "left",
-          bold: false,
-          italic: false,
-          underline: false,
-          uppercase: false,
-        };
-        return { shapes: [...state.shapes, shape, texte], selectedId: shape.id };
+        return { shapes: [...state.shapes, shape] };
       }),
   
   remove: (id) =>
     commit((state) => ({
-      shapes: state.shapes.filter((s) => s.id !== id),
+      shapes: state.shapes.filter((s) => "id" in s && s.id !== id),
       selectedId: null,
     })),
   
   duplicate: (id) =>
     commit((state) => {
-      const shape = state.shapes.find((s) => s.id === id);
+      const shape = state.shapes.find((s) => "id" in s && s.id === id);
       if (!shape) return {};
       const copy = { ...shape, id: crypto.randomUUID(), x: shape.x + 20, y: shape.y + 20, locked: false };
       return { shapes: [...state.shapes, copy], selectedId: copy.id };
@@ -113,13 +95,13 @@ export const useEditorStore = create<EditorState>((set) => {
   
   bringToFront: (id) =>
     commit((state) => {
-      const shape = state.shapes.find((item) => item.id === id);
-      if (!shape || shape.id === "bg") return {};
+      const shape = state.shapes.find((item) => "id" in item && item.id === id);
+      if (!shape || !("id" in shape) || shape.id === "bg") return {};
 
       return {
         shapes: [
-          ...state.shapes.filter((item) => item.id === "bg"),
-          ...state.shapes.filter((item) => item.id !== "bg" && item.id !== id),
+          ...state.shapes.filter((item) => "id" in item && item.id === "bg"),
+          ...state.shapes.filter((item) => "id" in item && item.id !== "bg" && item.id !== id),
           shape,
         ],
       };

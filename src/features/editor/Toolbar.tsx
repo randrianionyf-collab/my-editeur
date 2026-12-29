@@ -32,7 +32,7 @@ const cursor = [
 ] as const;
 
 const textes = [
-  { label: "Texte", type: "text", icon: Text },
+  { label: "Texte", type: "Text", icon: Text },
 ] as const;
 
 type ObjectType = (typeof objects)[number]["type"];
@@ -44,6 +44,7 @@ export default function Toolbar() {
   const [current, setCurrent] = useState<ObjectType>("rect");
   const CurrentObjectIcon = objects.find((o) => o.type === current)?.icon ?? Square;
   const CurrentCursorIcon = cursor.find((c) => c.type === (handActive ? "hand" : "cursor"))?.icon ?? MousePointer2;
+  const CurrentTextIcon = textes.find((t) => t.type === "Text")?.icon ?? Text;
 
   const chooseObject = (type: ObjectType) => {
     setCurrent(type);
@@ -57,6 +58,12 @@ export default function Toolbar() {
     setHandActive(type === "hand");
     if (type === "cursor") select(null);
   };
+
+  const chooseText = (type: (typeof textes)[number]["type"]) => {
+    setOpenMenu(null);
+    setHandActive(false);
+    add(type as Parameters<typeof add>[0]);
+  }
 
 
   const button = "flex items-center gap-1 rounded-lg p-2";
@@ -120,6 +127,36 @@ export default function Toolbar() {
           <ChevronUp
             size={16}
             className={`transition-transform ${openMenu === "objects" ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
+
+      <div className="relative">
+        {openMenu === "textes" && (
+          <div className="absolute bottom-full left-0 mb-2 w-40 rounded-xl bg-[#1B1B22] p-1">
+            {textes.map(({ type, label, icon: Icon }) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => chooseText(type)}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 hover:bg-[#F4511E]"
+              >
+                <Icon size={16} />
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          type="button"
+          title="textes"
+          onClick={() => setOpenMenu(openMenu === "textes" ? null : "textes"  )}
+          className={`${button} hover:bg-white/10`}
+        >
+          <CurrentTextIcon size={16} />
+          <ChevronUp
+            size={16}
+            className={`transition-transform ${openMenu === "textes" ? "rotate-180" : ""}`}
           />
         </button>
       </div>
