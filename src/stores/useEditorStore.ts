@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { initialShapes } from "@/constants/editor";
 import type { Shape, shapeType } from "@/interfaces/editor.types";
+import path from "path";
 
 interface EditorState {
     shapes : (Shape)[];
@@ -24,6 +25,9 @@ interface EditorState {
     pencilActive : boolean;
     setPencilActive : (pencilActive : boolean) => void;
     addDrawing : (points : number[]) => void;
+    penActive : boolean;
+    setPenActive : (penActive : boolean) => void;
+    addPath : ( path : string, closed : boolean) => void;
 }
 
 export const useEditorStore = create<EditorState>((set) => {
@@ -116,18 +120,29 @@ export const useEditorStore = create<EditorState>((set) => {
   setViewport: (viewport) => set({ viewport }),
 
   handActive: false,
-  setHandActive: (handActive) => set({ handActive, pencilActive: false }),
+  setHandActive: (handActive) => set({ handActive, pencilActive: false, penActive: false }),
   pencilActive: false,
-  setPencilActive: () => set({ pencilActive: true, handActive: false, selectedId: null }),
+  setPencilActive: () => set({ pencilActive: true, penActive: false, handActive: false, selectedId: null }),
   addDrawing: (points) =>
     commit((state) => ({
       shapes: [...state.shapes, {
         id: crypto.randomUUID(), type: "pencil", name: "Dessin", points,
-        x: 0, y: 0, width: 0, height: 0, fill: "#111111", stroke: "#111111", strokeWidth: 3,
+        x: 0, y: 0, width: 0, height: 0, fill: "#6C5CF0", stroke: "#6C5CF0", strokeWidth: 3,
+        visible: true, locked: false, opacity: 1, numPoints: points.length,
+        shadowColor: "", shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0,
+      }],
+    })),
+  penActive: false,
+  setPenActive: () => set({ penActive: true, pencilActive: false, handActive: false, selectedId: null }),
+  addPath: (path, closed) =>
+    commit((state) => ({
+      shapes: [...state.shapes, {
+        id: crypto.randomUUID(), type: "pen", name: "Tracé", path, closed,
+        x: 0, y: 0, width: 0, height: 0, fill: "#6C5CF0", stroke: "#6C5CF0", strokeWidth: 3,
         visible: true, locked: false, opacity: 1, numPoints: 0,
         shadowColor: "", shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0,
       }],
-  })),
+    })),
   past: [],
   future: [],
   undo: () =>

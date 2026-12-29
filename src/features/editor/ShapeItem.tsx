@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import { Arrow, Ellipse, Line, Rect, RegularPolygon, Star, Text } from "react-konva";
+import { Arrow, Ellipse, Line, Path, Rect, RegularPolygon, Star, Text } from "react-konva";
 import type { Shape } from "@/interfaces/editor.types";
 import { useEditorStore } from "@/stores/useEditorStore";
 
@@ -92,7 +92,10 @@ export default function ShapeItem({ shape, onMenu }: ShapeItemProps) {
       );
     case "pencil":
       return <Line {...common} points={shape.points} stroke={selected ? "blue" : shape.stroke}
-    strokeWidth={shape.strokeWidth || 3} fillEnabled={false} lineCap="round" lineJoin="round" />;
-      return null;
+          strokeWidth={shape.strokeWidth || 3} fillEnabled={false} lineCap="round" lineJoin="round" />;
+    case "pen":
+      return <Path {...common} data={shape.path} fillEnabled={!!shape.closed}
+         stroke={selected ? "blue" : shape.stroke} strokeWidth={shape.strokeWidth || 3} />;
+    return null;
   }
 }

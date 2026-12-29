@@ -7,6 +7,7 @@ export type shapeType = "rect"
 | "Arrow"
 | "Text"
 | "pencil"
+| "pen"
 ;
 
 export interface Shape {
@@ -41,4 +42,6 @@ export interface Shape {
   uppercase? : boolean;
   cornerRadius? : number;
   points? : number[];
+  path? : string;
+  closed? : boolean;
 }

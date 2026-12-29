@@ -4,6 +4,7 @@ import type { Shape } from "@/interfaces/editor.types";
 import { NumberBox, Row } from "./PropertyControls";
 import TextProperties from "./TextProperties";
 import PencilProperties from "./PencilProerties";
+import PenProperties from "./PenProprietes";
 
 export default function PropertiesPanel() {
   const { shapes, selectedId, update } = useEditorStore();
@@ -28,6 +29,12 @@ export default function PropertiesPanel() {
         <PencilProperties shape={shape} change={change} />
       )}
 
+      {shape.type === "pen" && (
+        <PenProperties shape={shape} change={change} />
+      )}
+
+      {shape.type !== "Text" && shape.type !== "pencil" && shape.type !== "pen" && (
+        <>
       <span className="text-xs font-semibold">Position</span>
       <Row label="Position">
         <NumberBox suffix="X" value={shape.x} onChange={(x) => change({ x })} />
@@ -94,6 +101,8 @@ export default function PropertiesPanel() {
           Exporter
         </button>
       </Row>
+        </>
+      )}
     </aside>
   );
 }
