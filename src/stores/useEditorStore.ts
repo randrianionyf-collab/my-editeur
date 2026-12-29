@@ -21,6 +21,9 @@ interface EditorState {
     future : (Shape)[][];
     undo : () => void;
     redo : () => void;
+    pencilActive : boolean;
+    setPencilActive : (pencilActive : boolean) => void;
+    addDrawing : (points : number[]) => void;
 }
 
 export const useEditorStore = create<EditorState>((set) => {
@@ -113,7 +116,18 @@ export const useEditorStore = create<EditorState>((set) => {
   setViewport: (viewport) => set({ viewport }),
 
   handActive: false,
-  setHandActive: (handActive) => set({ handActive }),
+  setHandActive: (handActive) => set({ handActive, pencilActive: false }),
+  pencilActive: false,
+  setPencilActive: () => set({ pencilActive: true, handActive: false, selectedId: null }),
+  addDrawing: (points) =>
+    commit((state) => ({
+      shapes: [...state.shapes, {
+        id: crypto.randomUUID(), type: "pencil", name: "Dessin", points,
+        x: 0, y: 0, width: 0, height: 0, fill: "#111111", stroke: "#111111", strokeWidth: 3,
+        visible: true, locked: false, opacity: 1, numPoints: 0,
+        shadowColor: "", shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0,
+      }],
+  })),
   past: [],
   future: [],
   undo: () =>
@@ -139,4 +153,6 @@ export const useEditorStore = create<EditorState>((set) => {
       };
     }),
   };
+
+
 });

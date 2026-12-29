@@ -10,7 +10,8 @@ import {
   Square,
   Star,
   VectorPolygon,
-  Text
+  Text,
+  Pencil
 } from "lucide-react";
 import { useEditorStore } from "@/stores/useEditorStore";
 
@@ -38,7 +39,7 @@ const textes = [
 type ObjectType = (typeof objects)[number]["type"];
 
 export default function Toolbar() {
-  const { add, select, handActive, setHandActive } = useEditorStore();
+  const { add, select, handActive, setHandActive, pencilActive, setPencilActive } = useEditorStore();
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   
   const [current, setCurrent] = useState<ObjectType>("rect");
@@ -160,6 +161,10 @@ export default function Toolbar() {
           />
         </button>
       </div>
+      <button type="button" title="Crayon" onClick={() => { setOpenMenu(null); setHandActive(false); setPencilActive(true); }}
+        className={`${button} hover:bg-white/10`}>
+        <Pencil size={16} />
+      </button>
     </div>
   );
 }

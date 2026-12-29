@@ -3,6 +3,7 @@ import { handleExportNode, StageRef } from "@/services/stage.service";
 import type { Shape } from "@/interfaces/editor.types";
 import { NumberBox, Row } from "./PropertyControls";
 import TextProperties from "./TextProperties";
+import PencilProperties from "./PencilProerties";
 
 export default function PropertiesPanel() {
   const { shapes, selectedId, update } = useEditorStore();
@@ -22,6 +23,10 @@ export default function PropertiesPanel() {
     <aside className="w-64 space-y-3 overflow-y-auto rounded-xl bg-[#1B1B22] p-3">
       <h2 className="font-semibold">{shape.name}</h2>
       {shape.type === "Text" && <TextProperties shape={shape} change={change} />}
+
+      {shape.type === "pencil" && (
+        <PencilProperties shape={shape} change={change} />
+      )}
 
       <span className="text-xs font-semibold">Position</span>
       <Row label="Position">

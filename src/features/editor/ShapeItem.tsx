@@ -90,7 +90,9 @@ export default function ShapeItem({ shape, onMenu }: ShapeItemProps) {
         onDblTap={editText}
       />
       );
-    default:
+    case "pencil":
+      return <Line {...common} points={shape.points} stroke={selected ? "blue" : shape.stroke}
+    strokeWidth={shape.strokeWidth || 3} fillEnabled={false} lineCap="round" lineJoin="round" />;
       return null;
   }
 }

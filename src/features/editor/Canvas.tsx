@@ -1,5 +1,7 @@
-import { useEffect } from "react";
-import { Layer, Stage } from "react-konva";
+
+
+import { useEffect, useState } from "react";
+import { Layer, Line, Stage } from "react-konva";
 import type Konva from "konva";
 import { useEditorStore } from "@/stores/useEditorStore";
 import { useContextMenu } from "@/hooks/useContextMenu";
@@ -9,11 +11,20 @@ import { StageRef } from "@/services/stage.service";
 import ShapeItem from "./ShapeItem";
 import ContextMenu from "./ContextMenu";
 
+
 export default function Canvas() {
-  const { shapes, select, view, setView, setViewport } = useEditorStore();
+  const { shapes, select, view, setView, setViewport, pencilActive, addDrawing } = useEditorStore();
   const { contextMenu, showContextMenu, hideContextMenu } = useContextMenu();
   const { ref, size } = useElementSize<HTMLDivElement>();
   const { isHand } = useHandTool();
+  const [points, setPoints] = useState<number[] | null>(null);
+  const drawing = pencilActive && !isHand;
+
+  const finish = () => {
+    if (points && points.length >= 4) addDrawing(points);
+    setPoints(null);
+  };
+
 
   useEffect(() => {
     if (size.width) setView({ x: size.width / 2 - 400, y: 20, zoom: 1 });
@@ -65,8 +76,18 @@ export default function Canvas() {
         draggable={isHand}
         onWheel={wheel}
         onMouseDown={(e) => {
-          if (!isHand && e.target === e.target.getStage()) select(null);
+          if (drawing && e.evt.button === 0) {
+            const p = e.target.getStage()!.getRelativePointerPosition()!;
+            setPoints([p.x, p.y]);
+          } else if (!isHand && e.target === e.target.getStage()) select(null);
         }}
+        onMouseMove={(e) => {
+          if (!points) return;
+          const p = e.target.getStage()!.getRelativePointerPosition()!;
+          setPoints([...points, p.x, p.y]);
+        }}
+        onMouseUp={finish}
+        onMouseLeave={finish}
         onDragEnd={(e) => {
           if (e.target === e.target.getStage()) {
             setView({ x: e.target.x(), y: e.target.y(), zoom: view.zoom });
@@ -76,7 +97,7 @@ export default function Canvas() {
           StageRef.current = stage;
         }}
       >
-        <Layer listening={!isHand}>
+        <Layer listening={!isHand && !pencilActive}>
           {shapes.map((shape) => (
             <ShapeItem
               key={shape.id}
@@ -84,6 +105,7 @@ export default function Canvas() {
               onMenu={showContextMenu}
             />
           ))}
+          {points && <Line points={points} stroke="#111111" strokeWidth={3} lineCap="round" />}
         </Layer>
       </Stage>
 
