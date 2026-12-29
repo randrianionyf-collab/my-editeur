@@ -8,6 +8,9 @@ export type shapeType = "rect"
 | "Text"
 | "pencil"
 | "pen"
+| "frame"
+| "section"
+| "slice"
 ;
 
 export interface Shape {

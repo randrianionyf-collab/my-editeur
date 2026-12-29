@@ -28,6 +28,8 @@ interface EditorState {
     penActive : boolean;
     setPenActive : (penActive : boolean) => void;
     addPath : ( path : string, closed : boolean) => void;
+    addZone: (type: "frame" | "section" | "slice") => void;
+    moveFrame: (id: string, x: number, y: number) => void;    
 }
 
 export const useEditorStore = create<EditorState>((set) => {
@@ -167,7 +169,34 @@ export const useEditorStore = create<EditorState>((set) => {
         future: state.future.slice(0, -1)
       };
     }),
-  };
+    addZone: (type) =>
+      commit((state) => {
+        const [width, height] = { frame: [390, 500], section: [500, 350], slice: [200, 200] }[type];
+        const zone: Shape = {
+          id: crypto.randomUUID(), type, name: type, width, height,
+          x: (state.viewport.width / 2 - state.view.x) / state.view.zoom - width / 2,
+          y: (state.viewport.height / 2 - state.view.y) / state.view.zoom - height / 2,
+          fill: type === "section" ? "#E8E8EE" : "#FFFFFF", stroke: "#999999", strokeWidth: 1,
+          visible: true, locked: false, opacity: 1, numPoints: 0,
+          shadowColor: "", shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0,
+        };
+        const shapes = [...state.shapes];
+        // frame et section juste au-dessus du fond, slice tout devant
+        const index = type === "slice" ? shapes.length : shapes.findIndex((s) => s.id === "bg") + 1;
+        shapes.splice(index, 0, zone);
+        return { shapes, selectedId: zone.id };
+      }),
 
-
+    moveFrame: (id, x, y) =>
+      commit((state) => {
+        const f = state.shapes.find((s) => s.id === id)!;
+        const inside = (s: Shape) => s.id !== "bg" && !s.locked && !["pencil", "pen"].includes(s.type)
+          && s.x >= f.x && s.y >= f.y
+          && s.x + s.width <= f.x + f.width && s.y + s.height <= f.y + f.height;
+        return {
+          shapes: state.shapes.map((s) =>
+            s.id === id || inside(s) ? { ...s, x: s.x + x - f.x, y: s.y + y - f.y } : s),
+        };
+      }),
+      };
 });

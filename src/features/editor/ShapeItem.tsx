@@ -1,7 +1,9 @@
 import type Konva from "konva";
-import { Arrow, Ellipse, Line, Path, Rect, RegularPolygon, Star, Text } from "react-konva";
+import { Arrow, Ellipse, Group, Line, Path, Rect, RegularPolygon, Star, Text } from "react-konva";
 import type { Shape } from "@/interfaces/editor.types";
 import { useEditorStore } from "@/stores/useEditorStore";
+import { exportZone } from "@/services/stage.service";
+
 
 interface ShapeItemProps {
   shape: Shape;
@@ -11,7 +13,7 @@ interface ShapeItemProps {
 const CENTERED = ["Ellipse", "RegularPolygon", "Star"];
 
 export default function ShapeItem({ shape, onMenu }: ShapeItemProps) {
-  const { selectedId, select, update } = useEditorStore();
+  const { selectedId, select, update , moveFrame, } = useEditorStore();
 
   // 1. Valeurs calculées
   const { width, height } = shape;
@@ -96,6 +98,22 @@ export default function ShapeItem({ shape, onMenu }: ShapeItemProps) {
     case "pen":
       return <Path {...common} data={shape.path} fillEnabled={!!shape.closed}
          stroke={selected ? "blue" : shape.stroke} strokeWidth={shape.strokeWidth || 3} />;
+
+    case "frame":
+    case "section":
+      return (
+        <Group {...common} onDragEnd={(e) => moveFrame(shape.id, e.target.x(), e.target.y())}>
+          <Rect width={width} height={height} fill={shape.fill}
+            stroke={common.stroke} strokeWidth={common.strokeWidth} />
+          <Text text={shape.name} x={8} y={8} fontSize={14} fill="#777" />
+        </Group>
+      );
+    case "slice":
+      return (
+        <Rect {...common} width={width} height={height} fill="rgba(0,0,0,0)"
+          stroke="#0D99FF" strokeWidth={1} dash={[6, 4]}
+          onDblClick={() => { select(null); setTimeout(() => exportZone(shape.id), 100); }} />
+      );
     return null;
   }
 }

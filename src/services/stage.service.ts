@@ -35,3 +35,17 @@ export const handleExportNode = (node: Konva.Node | null, fileName = 'element.pn
   link.click();
   document.body.removeChild(link);
 };
+
+export function exportZone(id: string) {
+  const stage = StageRef.current;
+  const node = stage?.findOne(`#${id}`);
+  if (!stage || !node) return;
+
+  const box = node.getClientRect({ skipStroke: true });
+  node.hide();
+  const link = document.createElement("a");
+  link.href = stage.toDataURL({ ...box, pixelRatio: 2 });
+  link.download = "slice.png";
+  link.click();
+  node.show();
+}

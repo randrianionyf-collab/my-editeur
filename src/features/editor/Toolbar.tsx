@@ -15,6 +15,7 @@ import {
   PenTool
 } from "lucide-react";
 import { useEditorStore } from "@/stores/useEditorStore";
+import RegionTools from "./RegionTool";
 
 type OpenMenu = "cursor" | "objects" | "textes" | "Dessin" |null;
 
@@ -216,6 +217,7 @@ export default function Toolbar() {
           />
         </button>
       </div>
+      <RegionTools />
     </div>
   );
 }
